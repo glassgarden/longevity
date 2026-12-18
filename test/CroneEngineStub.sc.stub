@@ -1,0 +1,7 @@
+CroneEngine {
+	var <>context;
+	*new { arg context, doneCallback; ^super.new.init(context) }
+	init { arg ctx; context = ctx; }
+	addCommand { arg name, format, fn; }
+	addPoll { arg name, fn, periodic=true; }
+}
