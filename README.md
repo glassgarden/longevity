@@ -14,10 +14,18 @@ in ─ input stage ─ SVF core (FREQ, Q) ──┼─ BP ── GAIN ──┼�
 
 ## Install
 
-Copy this folder to `dust/code/longevity/`, then:
+In [maiden](https://monome.org/docs/norns/maiden/), type this in the REPL:
+
+```text
+;install https://github.com/glassgarden/longevity
+```
+
+Or copy this folder to `dust/code/longevity/` yourself. Then:
 
 1. Run **SYSTEM > RESTART** once, so SuperCollider compiles `lib/Engine_Longevity.sc`.
 2. Select `longevity` from the script list.
+
+To update later, run `git pull` in `~/dust/code/longevity` over SSH, then **SYSTEM > RESTART** if a `.sc` file changed.
 
 longevity mutes the system **monitor** level while it runs, because the engine supplies the dry signal itself (for bypass). Your previous monitor level comes back when you leave the script.
 
