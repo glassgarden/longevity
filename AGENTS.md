@@ -161,8 +161,10 @@ The GAIN formatter shows the level at FREQ (it reads Q and TILT: `fmt.gain(prefi
 ## Testing
 
 ```bash
-FX_RACK=../fx-vehka-v2 test/run_tests.sh [path/to/norns-checkout] [tag]   # defaults: ../norns, v2.9.4
+FX_RACK=../fx-vehka-v2 test/run_tests.sh [path/to/norns-checkout] ["tag ..."]   # defaults: ../norns, "v2.9.4 origin/main"
 ```
+
+The Lua stages (core export, script harness, fx v1 and rack harnesses) run once per core: stable v2.9.4 and master (`origin/main`, 3.x) by default, each with a fresh data folder; the previews and SuperCollider stages use the first. A ref missing from the checkout is skipped (`git fetch` in ../norns). The owner's norns follows master (2026-12-21).
 
 1. `luac -p`; `harness.lua` against the real paramset: bangs and raw engine values, the knob laws
    (spec numbers, flat at noon, notch/boost/LP/HP), E1 fine step and sweeps, pages, formatters, crow F/Q
@@ -182,5 +184,5 @@ FX_RACK=../fx-vehka-v2 test/run_tests.sh [path/to/norns-checkout] [tag]   # defa
    render, VOL 0.7 → 0.4955 halves the RMS).
 
 Environment: local Lua is 5.5 (harnesses shim `math.pow`); Python deps through `uv run --with`;
-`../norns` is on a 3.x branch, the suite reads v2.9.4 with `git archive`. Target stable 260102 /
-v2.9.4. The noseda skill (`.claude/skills/noseda`) holds the norns conventions.
+`../norns` is on a 3.x branch, the suite reads v2.9.4 and `origin/main` with `git archive`. Target stable 260102 /
+v2.9.4 and master (3.x), which the owner's norns follows. The noseda skill (`.claude/skills/noseda`) holds the norns conventions.
