@@ -130,6 +130,9 @@ Separators: `longevity_panel`, `_jacks`, `_inside`, `_fx`. Option orders are PSE
 mod_src off/lfo/envelope/crow/midi, input pad/normal/boost/hot, field mono/stereo/mono > stereo,
 q_cv off/crow in 2. Startup policy as the siblings: `session.pset` in `norns.state.data`, written in
 `cleanup()` after a complete init, read silently in `init()`, bypass forced off, one `params:bang()`.
+`lib/session.lua` saves and restores only the script's own params (those `add_params` adds), never the system's in the
+same paramset, which `params:write` would include (reverb, compressor, softcut inputs). The same file is in harold,
+householder, longevity, shallows, wilco, pollen and terrarium.
 The GAIN formatter shows the level at FREQ (it reads Q and TILT: `fmt.gain(prefix)`).
 
 ## UI

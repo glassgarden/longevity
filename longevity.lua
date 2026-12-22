@@ -19,6 +19,7 @@
 engine.name = 'Longevity'
 
 local L = include('lib/longevity_engine')
+local session = include('lib/session')
 local UI = include('lib/longevity_ui')
 
 local FPS = 30
@@ -36,7 +37,8 @@ local ui = UI.new(L, 8)
 local ui_clock
 local polls = {}
 
--- session: every setting is saved on exit and restored on the next start, in its own file
+-- session: every setting of the script is saved on exit and restored on the next start, in its own
+-- file; norns' own params (reverb, compressor...) aren't (lib/session.lua)
 -- (not a numbered PSET, and it doesn't touch the PSET menu's "last" pointer)
 local function session_file() return norns.state.data .. 'session.pset' end
 local session_ready = false -- only save after a complete init
@@ -162,10 +164,10 @@ local function start_polls()
 end
 
 function init()
-  L.add_params()
+  session.track(L.add_params)
   -- startup policy: restore the last session if there is one, else defaults; then apply once.
   -- bypass always starts off, so the script never loads silently bypassed
-  if util.file_exists(session_file()) then params:read(session_file(), true) end
+  session.read(session_file())
   params:set('longevity_bypass', 0, true)
   params:bang()
   session_ready = true
@@ -186,7 +188,7 @@ end
 
 function cleanup()
   -- params still exist here (core resets them after cleanup); SLEEP runs this too
-  if session_ready then params:write(session_file()) end
+  if session_ready then session.write(session_file()) end
   if ui_clock then clock.cancel(ui_clock); ui_clock = nil end
   for _, pl in ipairs(polls) do pl:stop() end
   polls = {}

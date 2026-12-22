@@ -201,7 +201,10 @@ local function crow_input(i, on, fn)
 end
 
 function Longevity.crow_f(on)
+  local was_on = crow_on[1]
   crow_input(1, on, function(v) Longevity.cv.f = v; engine.cv_f(v) end)
+  -- let go of the last voltage, or it stays as an offset until the first MIDI note
+  if was_on and not on then Longevity.cv.f = 0; engine.cv_f(0) end
 end
 
 function Longevity.crow_q(on)

@@ -2,6 +2,7 @@
 -- usage: lua harness.lua <norns core dir> <project dir> [fresh data dir]
 local CORE, PROJ = arg[1], arg[2]
 math.pow = math.pow or function(a, b) return a ^ b end
+math.log10 = math.log10 or function(x) return math.log(x, 10) end
 NOW = 100
 _norns = { get_time = function() return math.floor(NOW), math.floor((NOW % 1) * 1e6) end }
 audio = { level_monitor = function(l) MON = l end }
@@ -125,7 +126,9 @@ params:set('longevity_q_cv', 2)
 assert(crow_mode[2] == 'stream', 'crow in 2 not streaming')
 crow.input[2].stream(-2); assert(sent.cv_q[1] == -2, 'crow in 2 volts not sent'); frames(5)
 params:set('longevity_q_cv', 1); assert(crow_mode[2] == 'none' and sent.cv_q[1] == 0, 'q cv not released')
+crow.input[1].stream(1.5)
 params:set('longevity_mod_src', 5)
+assert(sent.cv_f[1] == 0, 'crow to midi: the last crow voltage stayed: ' .. sent.cv_f[1])
 assert(crow_mode[1] == 'none', 'crow in 1 not released')
 assert(midi_dev.event and midi_dev.port == 1, 'midi not connected')
 midi_dev.event({ 'note_on', 72, 100 }); assert(sent.cv_f[1] == 1, 'note 72 should be +1 V')
@@ -186,3 +189,31 @@ assert(sent.field[1] == 3 and sent.input[1] == 4 and sent.mod_src[1] == 4, 'rest
 assert(crow_mode[1] == 'stream', 'restored crow source should stream')
 print('OK session restored', params:string('longevity_freq'), params:string('longevity_field'))
 cleanup()
+
+-- norns' own params are in the same paramset: the session neither saves nor restores them, not even
+-- from a session file written before lib/session.lua, which has them
+do
+  local function launch(rev)
+    params = ParamSet.new()
+    params:add_control('rev_return_level', 'rev', controlspec.new(-math.huge, 18, 'db', 0, 0, 'dB'))
+    params:add_number('system_number', 'system', 0, 10, 0)
+    params:set('rev_return_level', rev); params:set('system_number', 3)
+    dofile(PROJ .. '/longevity.lua')
+    init()
+  end
+  local FILE = DATA .. 'session.pset'
+  launch(-6)
+  params:set('longevity_vol', 0.4)
+  local vol = params:get('longevity_vol')
+  cleanup()
+  local text = io.open(FILE):read('a')
+  assert(text:find('"longevity_vol"', 1, true), 'the script\'s own params should be saved')
+  assert(not text:find('rev_return_level', 1, true) and not text:find('system_number', 1, true), 'system params saved')
+  local fd = io.open(FILE, 'a'); fd:write('"rev_return_level": -6\n"system_number": 9\n"gone": 1\n'); fd:close()
+  launch(-20)
+  assert(math.abs(params:get('rev_return_level') + 20) < 0.01, 'the session moved the reverb: ' .. params:get('rev_return_level'))
+  assert(params:get('system_number') == 3, 'the session moved a system param')
+  assert(math.abs(params:get('longevity_vol') - vol) < 0.01, 'volume not restored')
+  cleanup()
+  print('OK session leaves the system params alone')
+end
