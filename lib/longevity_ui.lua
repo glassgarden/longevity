@@ -13,6 +13,7 @@ UI.__index = UI
 
 local X0, X1 = 2, 125          -- 20 Hz .. 20 kHz
 local DBPP = 1.5               -- dB per pixel: 6 dB a division is 4 px
+local ZERO = 21              -- 0 dB, in px under the graph's top: the pines of a flat curve clear two rows of values
 UI.KNOB_Y = 57
 UI.STRIP = { freq = 8, q = 25, gain = 39, tilt = 53, vol = 67 }
 
@@ -26,7 +27,7 @@ function UI.circle(x, y, r)
   screen.circle(x, y, r)
 end
 
--- L: the lib/longevity_engine module. top: the graph's top row (0 dB sits 14 px below it)
+-- L: the lib/longevity_engine module. top: the graph's top row (0 dB sits ZERO px below it)
 function UI.new(L, top)
   return setmetatable({
     L = L,
@@ -45,7 +46,7 @@ function UI.x_of(hz)
 end
 
 function UI:y_of(db)
-  return util.clamp(self.top + 14 - db / DBPP, self.top, self.bottom)
+  return util.clamp(self.top + ZERO - db / DBPP, self.top, self.bottom)
 end
 
 -- what the knobs imply with nothing playing: FREQ with the expression, and how hard Q makes it sing
@@ -108,7 +109,7 @@ function UI:draw_graph(view)
   local L, top, bottom = self.L, self.top, self.bottom
   local off = view.off
   local v = { fc = self.vis.freq, q = view.q, gain = view.gain, tilt = view.tilt, vol = view.vol }
-  local y0 = top + 14
+  local y0 = top + ZERO
 
   -- the frame: baseline with decade markers, 0 dB dotted, 6 dB ticks up the left edge
   screen.level(2)

@@ -64,12 +64,14 @@ end
 -------------------------------------------------------------------------------
 -- drawing
 
--- the lit pair (or FREQ, while E1 turns), for a moment after a turn, over a black box
+-- the values just turned, for a moment, over a black box. Two rows at most, so they stay clear of
+-- a flat curve: with FREQ up, only the last turned of the lit pair joins it
 local function draw_values()
   local keys = {}
   if hot('freq') then keys[1] = 'freq' end
   for _, k in ipairs(PAGES[page]) do if hot(k) then keys[#keys + 1] = k end end
   if #keys == 0 then return end
+  if #keys > 2 then table.remove(keys, touched[keys[3]] > touched[keys[2]] and 2 or 3) end
   screen.level(0)
   screen.rect(0, 0, 84, 1 + #keys * 9)
   screen.fill()
@@ -136,6 +138,7 @@ function key(n, z)
   if n == 2 then
     page = page % #PAGES + 1
     local now = util.time()
+    touched.freq = nil -- the new pair takes both rows
     for _, k in ipairs(PAGES[page]) do touched[k] = now end
   elseif n == 3 then
     params:set('longevity_bypass', bypassed() and 0 or 1)

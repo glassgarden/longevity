@@ -139,10 +139,11 @@ The GAIN formatter shows the level at FREQ (it reads Q and TILT: `fmt.gain(prefi
 
 - E1 = FREQ (quantum 0.001). E2/E3 = the lit pair; K2 pages Q·GAIN / TILT·VOL / EXP·RANGE; K3 = bypass.
   Values show for 2.5 s over a black box at the top left; FREQ joins them while E1 turns.
+  Never more than two rows (FREQ + the last turned of the pair): a third would cover a flat curve.
 - `lib/longevity_ui.lua` draws, for both the script (graph top 8) and the MODS page (top 10): the
   response from `L.response(v)` (once per frame; bilinear: the analogue prototype at the prewarped frequency, so it's
-  exact) at the live frequency (poll / telemetry, or `settle` from the knobs); 0 dB 14 px under the
-  top, 1.5 dB/px; baseline with 100/1k/10k ticks, 0 dB dotted, 6 dB ticks at x 0; a faint hatched
+  exact) at the live frequency (poll / telemetry, or `settle` from the knobs); 0 dB 21 px under the
+  top (`ZERO`: a flat curve's pines clear two rows of values), 1.5 dB/px; baseline with 100/1k/10k ticks, 0 dB dotted, 6 dB ticks at x 0; a faint hatched
   hillside under the curve; nine pines at fixed frequencies standing on the curve, swaying with the
   output level; FREQ pointer under the baseline; a moon beside the peak while the energy (smoothed)
   is over 0.03, with a pulsing ring; status top right: note + cents while singing (a tuner), else Hz.
